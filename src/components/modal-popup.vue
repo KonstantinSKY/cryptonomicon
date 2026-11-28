@@ -15,27 +15,21 @@ const props = defineProps({
         type: Boolean,
         required: true,
     },
-    title: {
-        type: String,
-        default: "Modal Title",
-    },
-    isOkBtn: {
-        type: Boolean,
-        default: true,
-    },
-    isCancelBtn: {
-        type: Boolean,
-        default: false,
-    },
-    isConfirmInput: {
-        type: Boolean,
-        default: false,
-    },
-    confirmationText: {
-        type: String,
-        default: "I CONFIRMED",
+    objectProps: {
+        type: Object,
+        default: () => ({}),
     },
 });
+const title = computed(() => props.objectProps.title || "New modal Title"),
+    isOkButton = computed(() => props.objectProps.isOkButton ?? true),
+    isCancelButton = computed(() => props.objectProps.isCancelButton ?? false),
+    isConfirmInput = computed(() => props.objectProps.isConfirmInput ?? false),
+    isConfirmOkButtonDisable = computed(
+        () => props.objectProps.isCongirmOkButtonDisable ?? true
+    ),
+    confirmationText = computed(
+        () => props.objectProps.confirmationText || "I CONFIRM"
+    );
 
 const emit = defineEmits({
     ok: null,
@@ -43,7 +37,10 @@ const emit = defineEmits({
 });
 
 const isConfirmationCorrect = computed(() => {
-    return confirmation.value === props.confirmationText;
+    return (
+        confirmation.value === props.confirmationText &&
+        isConfirmOkButtonDisable
+    );
 });
 
 onMounted(() => {
@@ -84,7 +81,7 @@ function confirm() {
                         v-model="confirmation"
                     />
                     <button
-                        v-if="isCancelBtn"
+                        v-if="isCancelButton"
                         @click="close"
                         type="button"
                         class="my-4 mx-2 inline-flex items-center py-2 px-4 border border-transparent shadow-sm text-sm leading-4 font-medium rounded-full text-white bg-gray-600 hover:bg-gray-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
@@ -93,9 +90,9 @@ function confirm() {
                     </button>
                     &nbsp;
                     <button
-                        v-if="isOkBtn"
+                        v-if="isOkButton"
                         @click="confirm"
-                        :disabled="!isConfirmationCorrect"
+                        :disabled="isConfirmationCorrect"
                         type="button"
                         class="my-4 mx-2 inline-flex items-center py-2 px-4 border border-transparent shadow-sm text-sm leading-4 font-medium rounded-full text-white bg-gray-600 hover:bg-gray-700 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
                     >

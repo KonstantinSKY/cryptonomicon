@@ -178,13 +178,11 @@
             </section>
             <Popup
                 :is-open="isPopupOpen"
-                :title="popupOptions.Title"
-                :is-cancel-btn="popupOptions.isCancelBtn"
-                :is-confirm-input="popupOptions.isConfirmInput"
+                :object-props="popupOptions"
                 @ok="popupConfirmed"
                 @close="isPopupOpen = false"
             >
-                <small>{{ popupOptions.Text }}</small>
+                <small>{{ popupOptions.text }}</small>
             </Popup>
         </div>
     </div>
@@ -240,8 +238,8 @@ filter.value = windowData.filter || "";
 page.value = Number(windowData.page) || 1;
 
 let popupOptions = {
-    Title: "new Modal Popup Title",
-    Text: "new Modal Popup Text",
+    text: "Text!",
+    title: "Title 1",
 };
 
 //Computed methods
@@ -412,16 +410,18 @@ const add = () => {
 
 function handleDelete(tickerToRemove) {
     popupOptions = {
-        Title: "Delete Ticker!",
-        Text:
+        title: "Delete Ticker!",
+        text:
             "Are you sure for delete the ticker " +
             tickerToRemove.name +
             " - USD ?",
-        isCancelBtn: false,
+        isOkButton: true,
+        isCancelButton: true,
         isConfirmInput: true,
-        confirmationText: "I confirmedo"
+        confirmationText: "I confirmed",
     };
     isPopupOpen.value = true;
+
     tickers.value = tickers.value.filter((t) => t !== tickerToRemove);
 
     // const index = tickers.value.findIndex(
@@ -441,7 +441,7 @@ function handleDelete(tickerToRemove) {
 
 function popupConfirmed() {
     alert("Confirmed!");
-    this.isPopupOpen = false;
+    isPopupOpen.value = false;
 }
 
 watch(tickers, () => {
